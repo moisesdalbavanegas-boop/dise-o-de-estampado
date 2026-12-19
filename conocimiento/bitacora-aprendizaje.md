@@ -1,6 +1,8 @@
 # Bitácora de aprendizaje
 (El agente anota aquí lo que aprende. Lo más nuevo arriba.)
 
+- **2026-12-19** — Para calcar un logo, pedir la imagen PLANA (2 colores, sin brillos ni rayones):
+  sale uniforme al primer intento. Las fotos con efecto metálico salen con bordes irregulares.
 - **2026-12-19** — Al usuario no le gustó el logo calcado de una foto (bordes irregulares). Lección:
   para logos que se vean "uniformes" hay que dibujar con geometría exacta (círculos de 120 lados,
   rectas, grosores iguales), no calcar fotos con brillo/rayones. Emblema M hecho así: le gustó el plan.
