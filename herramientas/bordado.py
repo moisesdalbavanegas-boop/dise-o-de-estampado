@@ -138,6 +138,14 @@ def triple(nombre, camino, largo=2.0):
     return Objeto(nombre, [ida + vuelta[1:] + ida[1:]])
 
 
+def _densificar(anillo, paso=0.4):
+    out = []
+    for a, b in zip(anillo, anillo[1:] + anillo[:1]):
+        out.append(a)
+        out += _dividir(a, b, paso)[:-1]
+    return out
+
+
 # Desfases del tatami (fracción del largo de puntada) que se repiten fila tras fila.
 # Este orden 0, 1/2, 1/4, 3/4 reparte los pinchazos sin formar líneas diagonales visibles.
 PATRON_TATAMI = (0.0, 0.5, 0.25, 0.75)
@@ -219,7 +227,7 @@ def _coser_fila(y, ini, fin, largo, desfase, borde_min):
 
 def relleno(nombre, poligono, angulo=45, separacion=None, largo=None,
             bajo_puntada=True, compensacion=None, agujeros=(), tela="normal",
-            patron=PATRON_TATAMI, borde_min=1.0):
+            patron=PATRON_TATAMI, borde_min=1.0, centro=None):
     """Relleno TATAMI de calidad.
 
     - separacion: distancia entre filas (densidad). 0.40 mm normal.
@@ -229,6 +237,8 @@ def relleno(nombre, poligono, angulo=45, separacion=None, largo=None,
     - patron: desfases de los pinchazos fila a fila (efecto ladrillo).
     - borde_min: no deja puntadas más cortas que esto (mm) junto al borde.
     - agujeros: figuras que quedan sin bordar dentro.
+    - centro=(x, y): TATAMI CONCÉNTRICO. Las filas son círculos alrededor de ese punto
+      (para aros y anillos): las líneas de la aguja quedan paralelas y simétricas.
     """
     preset = TELAS.get(tela, TELAS["normal"])
     separacion = preset["separacion"] if separacion is None else separacion
@@ -239,8 +249,24 @@ def relleno(nombre, poligono, angulo=45, separacion=None, largo=None,
     ang = math.radians(angulo)
     cx = sum(p[0] for p in poligono) / len(poligono)
     cy = sum(p[1] for p in poligono) / len(poligono)
-    poly = [[rotar(p, -ang, (cx, cy)) for p in a] for a in anillos]
-    volver = lambda pts: [rotar(p, ang, (cx, cy)) for p in pts]  # noqa: E731
+    if centro is not None:
+        # coordenadas polares: "x" = recorrido sobre el círculo, "y" = radio -> filas = círculos
+        ccx, ccy = centro
+        th0 = math.atan2(cy - ccy, cx - ccx)
+        rm = sum(math.dist(p, centro) for p in poligono) / len(poligono)
+
+        def a_polar(p):
+            th = (math.atan2(p[1] - ccy, p[0] - ccx) - th0 + math.pi) % (2 * math.pi) - math.pi
+            return (th * rm, math.dist(p, centro))
+
+        def de_polar(q):
+            th = q[0] / rm + th0
+            return (ccx + q[1] * math.cos(th), ccy + q[1] * math.sin(th))
+        poly = [[a_polar(p) for p in _densificar(a)] for a in anillos]
+        volver = lambda pts: [de_polar(p) for p in pts]  # noqa: E731
+    else:
+        poly = [[rotar(p, -ang, (cx, cy)) for p in a] for a in anillos]
+        volver = lambda pts: [rotar(p, ang, (cx, cy)) for p in pts]  # noqa: E731
 
     bloques = []
     # ---- Bajo-puntada (underlay): sujeta la tela y levanta el relleno.
@@ -283,14 +309,6 @@ def relleno(nombre, poligono, angulo=45, separacion=None, largo=None,
         if len(nb) > 1:
             limpios.append(nb)
     return Objeto(nombre, limpios)
-
-
-def _densificar(anillo, paso=0.4):
-    out = []
-    for a, b in zip(anillo, anillo[1:] + anillo[:1]):
-        out.append(a)
-        out += _dividir(a, b, paso)[:-1]
-    return out
 
 
 def plumete(nombre, poligono, angulo=0, agujeros=(), densidad=0.38, max_puntada=7.0,
@@ -366,6 +384,54 @@ def plumete(nombre, poligono, angulo=0, agujeros=(), densidad=0.38, max_puntada=
         if len(nb) > 1:
             limpios.append(nb)
     return Objeto(nombre, limpios)
+
+
+def contorno_plumete(nombre, camino, ancho=1.8, densidad=0.40, cerrado=True, suavizado=0.6):
+    """Contorno en PLUMETE (satín) de ancho parejo que sigue cualquier forma, centrado
+    sobre la línea. Primero cose una línea al centro (bajo-puntada) y luego el zigzag.
+    Las puntadas quedan a igual distancia (densidad) a lo largo de todo el contorno."""
+    pts = list(camino) + ([camino[0]] if cerrado else [])
+    centro = [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        centro += _dividir(a, b, densidad)
+    # distancia acumulada para calcular la dirección suavizada en cada punto
+    acum = [0.0]
+    for a, b in zip(centro, centro[1:]):
+        acum.append(acum[-1] + math.dist(a, b))
+    total = acum[-1]
+    n = len(centro)
+
+    def punto_en(dist):
+        if cerrado:
+            dist %= total
+        dist = min(max(dist, 0), total)
+        lo, hi = 0, n - 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if acum[mid] <= dist:
+                lo = mid
+            else:
+                hi = mid
+        t = 0 if acum[hi] == acum[lo] else (dist - acum[lo]) / (acum[hi] - acum[lo])
+        a, b = centro[lo], centro[hi]
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+
+    zig = []
+    for i, p in enumerate(centro[:-1] if cerrado else centro):
+        a, b = punto_en(acum[i] - suavizado), punto_en(acum[i] + suavizado)
+        L = math.dist(a, b) or 1
+        nx, ny = -(b[1] - a[1]) / L, (b[0] - a[0]) / L
+        h = ancho / 2
+        izq, der = (p[0] + nx * h, p[1] + ny * h), (p[0] - nx * h, p[1] - ny * h)
+        zig += [izq, der] if i % 2 == 0 else [der, izq]
+    # En esquinas cerradas el lado de adentro se amontona: se saltan los pinchazos que caerían
+    # a menos de 0.3 mm del anterior en ese mismo lado (como las "puntadas cortas" de Wilcom).
+    limpio = zig[:2]
+    for q in zig[2:]:
+        if math.dist(q, limpio[-2]) >= 0.3 and math.dist(q, limpio[-1]) >= 0.3:
+            limpio.append(q)
+    bajo = corrido(nombre, centro, largo=2.0).puntadas[0]  # línea central de bajo-puntada
+    return Objeto(nombre, [bajo + limpio])
 
 
 def satin(nombre, lado_a, lado_b, densidad=0.4):
@@ -493,6 +559,13 @@ class Diseno:
             for i, (c, objs) in enumerate(self.capas, 1):
                 ref = f" — hilo {c.referencia}" if c.referencia else ""
                 f.write(f"  {i}. {c.nombre} ({c.hex}){ref}: {', '.join(o.nombre for o in objs)}\n")
+            f.write("\nLISTA DE OBJETOS (en orden de bordado):\n")
+            k = 0
+            for c, objs in self.capas:
+                for o in objs:
+                    k += 1
+                    n = sum(len(b) for b in o.puntadas)
+                    f.write(f"  {k:>3}. [{c.nombre}] {o.nombre}: {n} puntadas\n")
             f.write("\nREVISIÓN AUTOMÁTICA:\n")
             f.write(f"  Puntadas muy largas (>7 mm): {info['puntadas_muy_largas(>7mm)']}\n")
             f.write(f"  Puntadas muy cortas (<0.3 mm): {info['puntadas_muy_cortas(<0.3mm)']}\n")

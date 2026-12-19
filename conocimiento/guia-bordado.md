@@ -50,3 +50,9 @@ Una Happy borda ~600–800 puntadas por minuto. 10.000 puntadas ≈ 15 min.
 - Plumete ancho e inclinado: densidad **0.35 mm** (el DST redondea cada pinchazo a 0.1 mm y en
   ángulos como 26° algunas filas quedan más separadas).
 - Revisar siempre con lupa: `python herramientas/vista_lupa.py archivo.dst lupa.png 30`.
+
+## Secuencia de bordado (orden)
+1. De atrás hacia adelante: fondos y piezas que quedan "debajo" primero.
+2. Rellenos antes que contornos: el marco/contorno siempre al final, encima.
+3. Agrupar por color: tantos cambios como colores. Cada cambio extra = tiempo y cortes de hilo.
+4. Dentro de un color, coser piezas vecinas seguidas para saltos cortos.

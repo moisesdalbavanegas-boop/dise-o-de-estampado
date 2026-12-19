@@ -13,6 +13,30 @@ ORDEN DE COLORES (aguja):
   5. Negro (#111111) — hilo Madeira 1000: ala sombrero, copa sombrero, ojo 1, ojo 2, boca, botón 1, botón 2, botón 3
   6. Azul hielo (#7CC4E8) — hilo Madeira 1096: copo 1, copo 2, copo 3, copo 4
 
+LISTA DE OBJETOS (en orden de bordado):
+    1. [Blanco nieve] base: 989 puntadas
+    2. [Blanco nieve] medio: 584 puntadas
+    3. [Blanco nieve] cabeza: 338 puntadas
+    4. [Marrón ramas] brazo izq: 22 puntadas
+    5. [Marrón ramas] dedo izq: 7 puntadas
+    6. [Marrón ramas] brazo der: 22 puntadas
+    7. [Marrón ramas] dedo der: 7 puntadas
+    8. [Rojo bufanda] bufanda: 84 puntadas
+    9. [Rojo bufanda] punta bufanda: 50 puntadas
+   10. [Naranja zanahoria] nariz: 38 puntadas
+   11. [Negro] ala sombrero: 90 puntadas
+   12. [Negro] copa sombrero: 193 puntadas
+   13. [Negro] ojo 1: 11 puntadas
+   14. [Negro] ojo 2: 10 puntadas
+   15. [Negro] boca: 25 puntadas
+   16. [Negro] botón 1: 16 puntadas
+   17. [Negro] botón 2: 16 puntadas
+   18. [Negro] botón 3: 16 puntadas
+   19. [Azul hielo] copo 1: 73 puntadas
+   20. [Azul hielo] copo 2: 67 puntadas
+   21. [Azul hielo] copo 3: 76 puntadas
+   22. [Azul hielo] copo 4: 88 puntadas
+
 REVISIÓN AUTOMÁTICA:
   Puntadas muy largas (>7 mm): 0
   Puntadas muy cortas (<0.3 mm): 0

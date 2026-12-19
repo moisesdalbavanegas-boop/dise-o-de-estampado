@@ -1,6 +1,13 @@
 # Bitácora de aprendizaje
 (El agente anota aquí lo que aprende. Lo más nuevo arriba.)
 
+- **2026-12-19** — Secuencia de bordado: los contornos (marco) van SIEMPRE al final, encima de los
+  rellenos; agrupar por color para tener tan pocos cambios como colores (3 colores = 3 cambios, no 7).
+- **2026-12-19** — "Líneas de la aguja simétricas": aros con tatami CONCÉNTRICO (`relleno(centro=)`),
+  piezas rectas con filas a lo largo de la pieza; marco con `contorno_plumete()` (ancho parejo,
+  línea central de bajo-puntada, salta pinchazos amontonados en esquinas cerradas).
+- **2026-12-19** — La ficha ahora trae lista de objetos con puntadas (como la ventana de Wilcom).
+- **2026-12-19** — El usuario prefiere relleno de UN color + color del marco (sin sombras ni degradados).
 - **2026-12-19** — Corrección del usuario: "mejora los ángulos, quedan espacios". Causa: piezas con
   distinta dirección de plumete solo se tocaban. Regla nueva: traslape 0.6 mm de la pieza de atrás
   por debajo de la de adelante; densidad 0.35 en plumete ancho/inclinado; revisar con vista_lupa.

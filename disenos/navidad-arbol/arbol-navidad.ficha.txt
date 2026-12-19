@@ -12,6 +12,19 @@ ORDEN DE COLORES (aguja):
   4. Rojo bolas (#C8102E) — hilo Madeira 1147: bola 1, bola 2, bola 3, bola 4, bola 5, bola 6
   5. Amarillo estrella (#FFD200) — hilo Madeira 1023: estrella
 
+LISTA DE OBJETOS (en orden de bordado):
+    1. [Marrón tronco] tronco: 202 puntadas
+    2. [Verde pino] pino: 1855 puntadas
+    3. [Dorado guirnalda] guirnalda 1: 112 puntadas
+    4. [Dorado guirnalda] guirnalda 2: 174 puntadas
+    5. [Rojo bolas] bola 1: 32 puntadas
+    6. [Rojo bolas] bola 2: 32 puntadas
+    7. [Rojo bolas] bola 3: 33 puntadas
+    8. [Rojo bolas] bola 4: 32 puntadas
+    9. [Rojo bolas] bola 5: 32 puntadas
+   10. [Rojo bolas] bola 6: 33 puntadas
+   11. [Amarillo estrella] estrella: 152 puntadas
+
 REVISIÓN AUTOMÁTICA:
   Puntadas muy largas (>7 mm): 0
   Puntadas muy cortas (<0.3 mm): 0

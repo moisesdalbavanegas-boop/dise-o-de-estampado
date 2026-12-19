@@ -9,6 +9,14 @@ ORDEN DE COLORES (aguja):
   1. Gris plata (#A7B4B8) — hilo Madeira 1012 (o metálico plata): anillo, M
   2. Verde (#2FB36A) — hilo Madeira 1049: borde exterior, borde interior, contorno M, chispa
 
+LISTA DE OBJETOS (en orden de bordado):
+    1. [Gris plata] anillo: 2276 puntadas
+    2. [Gris plata] M: 1198 puntadas
+    3. [Verde] borde exterior: 1440 puntadas
+    4. [Verde] borde interior: 1200 puntadas
+    5. [Verde] contorno M: 382 puntadas
+    6. [Verde] chispa: 50 puntadas
+
 REVISIÓN AUTOMÁTICA:
   Puntadas muy largas (>7 mm): 0
   Puntadas muy cortas (<0.3 mm): 0
