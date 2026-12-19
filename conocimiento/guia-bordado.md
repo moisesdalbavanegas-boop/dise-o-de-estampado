@@ -24,3 +24,21 @@
 
 ## Tiempo
 Una Happy borda ~600–800 puntadas por minuto. 10.000 puntadas ≈ 15 min.
+
+## Tatami bien hecho (relleno parejo)
+1. **Pinchazos en cuadrícula fija**: todas las filas usan la misma cuadrícula, corrida por un
+   patrón (0, ½, ¼, ¾ del largo). Así se ve como ladrillos ordenados y no aparecen rayas diagonales.
+2. **Sin puntaditas en el borde**: ninguna puntada menor de 1 mm junto al borde (hacen bulto y rompen hilo).
+3. **Bajo-puntada siempre en áreas > 12 mm²**: tatami ralo cruzado a 90°, metido 0.7 mm hacia dentro;
+   y contorno interior solo en figuras convexas.
+4. **Densidad y largo según la tela** (`tela=` en `relleno()`): normal 0.40/3.5, camiseta 0.45/3.0,
+   gorra 0.40/3.0, toalla 0.38/3.5, tela fina 0.50/3.0. Compensación 0.15–0.30 mm.
+5. **Dirección**: cambiar el ángulo entre figuras vecinas para que se distingan con la luz.
+
+## Plumete (satín)
+- Cada puntada cruza la figura de borde a borde: brilla más que el tatami.
+- **Máximo 7 mm de ancho**. Más ancho → **plumete partido** (pinchazos escalonados escondidos).
+- Mínimo ~1.5 mm de ancho (más fino → usar puntada triple).
+- Dirección: atravesada a la columna. En aros y curvas, **radial** (gira con la forma).
+- Bajo-puntada: zigzag ralo (1.8 mm) metido 0.6 mm. Densidad 0.35–0.40 mm. Compensación 0.25 mm.
+- En `bordado.py`: `plumete(nombre, figura, angulo=..)` o `plumete(..., centro=(x, y))` para radial.

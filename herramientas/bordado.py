@@ -13,6 +13,8 @@ décimas de milímetro, la conversión la hace este archivo.
 Tipos de puntada que sabe hacer:
   - relleno (tatami): llena áreas grandes, como el pino del árbol.
   - satin (columna/raso): borde brillante, para letras y contornos gruesos.
+  - plumete(): satín para CUALQUIER figura, con ángulo fijo o radial (aros), y plumete partido
+    automático si una puntada pasa de 7 mm.
   - corrido (running): línea simple, para detalles finos y bajo-puntada.
   - triple: línea que pasa 3 veces, más gruesa y visible.
 """
@@ -136,83 +138,233 @@ def triple(nombre, camino, largo=2.0):
     return Objeto(nombre, [ida + vuelta[1:] + ida[1:]])
 
 
-def relleno(nombre, poligono, angulo=45, separacion=0.42, largo=3.5,
-            bajo_puntada=True, compensacion=0.2, agujeros=()):
-    """Relleno tatami. separacion = distancia entre filas (0.4 mm = densidad normal).
-    agujeros = lista de figuras que quedan SIN bordar dentro (ej. el centro de un anillo)."""
-    anillos = [list(poligono)] + [list(a) for a in agujeros]
-    ang = math.radians(angulo)
-    cx = sum(p[0] for p in poligono) / len(poligono)
-    cy = sum(p[1] for p in poligono) / len(poligono)
-    poly = [[rotar(p, -ang, (cx, cy)) for p in a] for a in anillos]
+# Desfases del tatami (fracción del largo de puntada) que se repiten fila tras fila.
+# Este orden 0, 1/2, 1/4, 3/4 reparte los pinchazos sin formar líneas diagonales visibles.
+PATRON_TATAMI = (0.0, 0.5, 0.25, 0.75)
+
+# Valores recomendados según la tela (separación de filas, largo de puntada, compensación)
+TELAS = {
+    "normal":    dict(separacion=0.40, largo=3.5, compensacion=0.20),  # dril, gabardina, algodón
+    "camiseta":  dict(separacion=0.45, largo=3.0, compensacion=0.30),  # punto/jersey, se estira
+    "gorra":     dict(separacion=0.40, largo=3.0, compensacion=0.25),
+    "toalla":    dict(separacion=0.38, largo=3.5, compensacion=0.20),  # usar topping soluble encima
+    "fina":      dict(separacion=0.50, largo=3.0, compensacion=0.15),  # seda, popelina
+}
+
+
+def _es_convexo(poligono):
+    signo = 0
+    n = len(poligono)
+    for i in range(n):
+        (x1, y1), (x2, y2), (x3, y3) = poligono[i], poligono[(i + 1) % n], poligono[(i + 2) % n]
+        z = (x2 - x1) * (y3 - y2) - (y2 - y1) * (x3 - x2)
+        if abs(z) > 1e-9:
+            if signo and (z > 0) != (signo > 0):
+                return False
+            signo = z
+    return True
+
+
+def _area(poligono):
+    return abs(sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2)
+                   in zip(poligono, poligono[1:] + poligono[:1]))) / 2
+
+
+def _filas(poly, separacion, compensacion):
+    """Corta la figura en filas horizontales y agrupa los tramos en 'cadenas'
+    (zonas que se pueden coser de seguido, ida y vuelta, sin cortar el hilo)."""
     ys = [p[1] for p in poly[0]]
     y, ymax = min(ys) + separacion / 2, max(ys)
-
-    # Agrupa los tramos de cada fila en "cadenas" que se pueden coser seguidas
-    cadenas = []  # cada cadena: lista de (y, x1, x2)
-    abiertas = []
+    cadenas, abiertas = [], []
     while y < ymax:
-        tramos = _cruces_fila(poly, y)
         nuevas = []
-        for t in tramos:
+        usadas = set()
+        for a, b in _cruces_fila(poly, y):
+            if b - a < 0.3:  # tramo de menos de 0.3 mm: no se puede coser
+                continue
             destino = None
             for c in abiertas:
-                _, a, b = c[-1]
-                if t[0] < b and t[1] > a and c not in [n for n in nuevas]:
+                _, pa, pb = c[-1]
+                if a < pb and b > pa and id(c) not in usadas:
                     destino = c
                     break
             if destino is None:
                 destino = []
                 cadenas.append(destino)
-            destino.append((y, t[0] - compensacion, t[1] + compensacion))
+            usadas.add(id(destino))
+            destino.append((y, a - compensacion, b + compensacion))
             nuevas.append(destino)
         abiertas = nuevas
         y += separacion
+    return cadenas
+
+
+def _coser_fila(y, ini, fin, largo, desfase, borde_min):
+    """Puntos de una fila. Los pinchazos caen en una CUADRÍCULA FIJA
+    (múltiplos de 'largo' + desfase de la fila), igual en toda la figura:
+    eso es lo que hace que el tatami se vea parejo, como ladrillos bien puestos."""
+    sentido = 1 if fin >= ini else -1
+    lo, hi = min(ini, fin), max(ini, fin)
+    k0 = math.floor((lo - desfase) / largo) + 1
+    xs = []
+    x = k0 * largo + desfase
+    while x < hi:
+        if x - lo >= borde_min and hi - x >= borde_min:  # nada de puntaditas en el borde
+            xs.append(x)
+        x += largo
+    if sentido < 0:
+        xs.reverse()
+    return [(ini, y)] + [(x, y) for x in xs] + [(fin, y)]
+
+
+def relleno(nombre, poligono, angulo=45, separacion=None, largo=None,
+            bajo_puntada=True, compensacion=None, agujeros=(), tela="normal",
+            patron=PATRON_TATAMI, borde_min=1.0):
+    """Relleno TATAMI de calidad.
+
+    - separacion: distancia entre filas (densidad). 0.40 mm normal.
+    - largo: largo de cada puntada (3-4 mm).
+    - compensacion: cuánto se alarga cada fila para contrarrestar que el hilo "encoge" la figura.
+    - tela: "normal", "camiseta", "gorra", "toalla", "fina" -> pone valores recomendados.
+    - patron: desfases de los pinchazos fila a fila (efecto ladrillo).
+    - borde_min: no deja puntadas más cortas que esto (mm) junto al borde.
+    - agujeros: figuras que quedan sin bordar dentro.
+    """
+    preset = TELAS.get(tela, TELAS["normal"])
+    separacion = preset["separacion"] if separacion is None else separacion
+    largo = preset["largo"] if largo is None else largo
+    compensacion = preset["compensacion"] if compensacion is None else compensacion
+
+    anillos = [list(poligono)] + [list(a) for a in agujeros]
+    ang = math.radians(angulo)
+    cx = sum(p[0] for p in poligono) / len(poligono)
+    cy = sum(p[1] for p in poligono) / len(poligono)
+    poly = [[rotar(p, -ang, (cx, cy)) for p in a] for a in anillos]
+    volver = lambda pts: [rotar(p, ang, (cx, cy)) for p in pts]  # noqa: E731
 
     bloques = []
-    if bajo_puntada and not agujeros:  # contorno interior para que la tela no se arrugue
-        bajo = _encoger(poligono, 0.6)
-        bloques.append(corrido(nombre, bajo, largo=2.5, cerrado=True).puntadas[0])
-    elif bajo_puntada:  # figura con huecos: bajo-puntada en rejilla, cruzada al relleno
-        rejilla = relleno(nombre, poligono, angulo=angulo + 90, separacion=2.0, largo=4.0,
-                          bajo_puntada=False, compensacion=-0.6, agujeros=agujeros)
-        bloques += rejilla.puntadas
+    # ---- Bajo-puntada (underlay): sujeta la tela y levanta el relleno.
+    area = _area(list(poligono)) - sum(_area(list(a)) for a in agujeros)
+    if bajo_puntada and area > 12:
+        if not agujeros and _es_convexo(list(poligono)):
+            # 1) contorno por dentro del borde (solo seguro en figuras convexas)
+            bloques.append(corrido(nombre, _encoger(list(poligono), 0.7), largo=2.5,
+                                   cerrado=True).puntadas[0])
+        # 2) tatami ralo cruzado a 90° y metido 0.7 mm hacia dentro
+        rej = relleno(nombre, poligono, angulo=angulo + 90, separacion=2.2, largo=4.5,
+                      bajo_puntada=False, compensacion=-0.7, agujeros=agujeros,
+                      patron=(0.0, 0.5), borde_min=1.0)
+        bloques += rej.puntadas
 
-    for c in cadenas:
+    # ---- Relleno principal
+    for c in _filas(poly, separacion, compensacion):
         pts = []
         for i, (yy, a, b) in enumerate(c):
-            ida = (a, yy), (b, yy)
-            if i % 2:
-                ida = ida[::-1]
-            # Si la fila siguiente empieza lejos (escalón de la figura), no cruzamos
-            # por fuera: cerramos este bloque y la máquina corta y salta.
-            if pts and math.dist(pts[-1], ida[0]) > max(1.5, separacion * 3):
-                if _camino_adentro(poly, pts[-1], ida[0]):
-                    pts += _dividir(pts[-1], ida[0], largo)[:-1]  # bordea por dentro, sin cortar
+            ini, fin = (a, b) if i % 2 == 0 else (b, a)
+            if pts and math.dist(pts[-1], (ini, yy)) > max(1.5, separacion * 3):
+                # escalón de la figura: bordear por dentro si se puede; si no, cortar y saltar
+                if _camino_adentro(poly, pts[-1], (ini, yy)):
+                    pts += _dividir(pts[-1], (ini, yy), largo)[:-1]
                 else:
-                    bloques.append([rotar(p, ang, (cx, cy)) for p in pts])
+                    bloques.append(volver(pts))
                     pts = []
-            # desfase para que las puntadas no queden alineadas (efecto "ladrillo")
-            fase = (i % 3) * largo / 3
-            ini, fin = ida
-            pts.append(ini)
-            L = abs(fin[0] - ini[0])
-            sentido = 1 if fin[0] > ini[0] else -1
-            x = ini[0] + sentido * (fase if fase > 0.5 else largo)
-            while (fin[0] - x) * sentido > 0.6:
-                pts.append((x, yy))
-                x += sentido * largo
-            pts.append(fin)
-            _ = L
-        bloques.append([rotar(p, ang, (cx, cy)) for p in pts])
-    # limpia puntadas de < 0.3 mm (salen en las puntas muy finas de una figura)
+            desfase = patron[i % len(patron)] * largo
+            pts += _coser_fila(yy, ini, fin, largo, desfase, borde_min)
+        if pts:
+            bloques.append(volver(pts))
+
+    # limpia puntadas de < 0.3 mm (salen en puntas muy finas de una figura)
     limpios = []
     for b in bloques:
         nb = [b[0]] if b else []
         for q in b[1:]:
             if math.dist(q, nb[-1]) >= 0.3:
                 nb.append(q)
-        limpios.append(nb)
+        if len(nb) > 1:
+            limpios.append(nb)
+    return Objeto(nombre, limpios)
+
+
+def _densificar(anillo, paso=0.4):
+    out = []
+    for a, b in zip(anillo, anillo[1:] + anillo[:1]):
+        out.append(a)
+        out += _dividir(a, b, paso)[:-1]
+    return out
+
+
+def plumete(nombre, poligono, angulo=0, agujeros=(), densidad=0.38, max_puntada=7.0,
+            largo_partido=4.5, compensacion=0.25, bajo_puntada=True, centro=None):
+    """PLUMETE (satín): cada puntada cruza la figura de borde a borde, sin pinchazos en medio,
+    por eso brilla. Si una puntada pasaría de 'max_puntada' (7 mm), se vuelve PLUMETE PARTIDO:
+    se le ponen pinchazos escalonados para que no quede flojo ni se enganche.
+
+    - angulo: dirección de las puntadas (grados). Úsalo para columnas rectas.
+    - centro=(x, y): plumete RADIAL que gira alrededor de ese punto (para aros y círculos).
+    - densidad: distancia entre puntadas (0.35-0.45 mm).
+    - bajo_puntada: zigzag ralo debajo (sujeta la tela y levanta el plumete).
+    """
+    anillos = [list(poligono)] + [list(a) for a in agujeros]
+    if centro is not None:
+        # Plumete radial: se pasa la figura a coordenadas polares (radio, arco) y allí las
+        # filas son rayos que salen del centro.
+        ccx, ccy = centro
+        mx = sum(p[0] for p in poligono) / len(poligono)
+        my = sum(p[1] for p in poligono) / len(poligono)
+        th0 = math.atan2(my - ccy, mx - ccx)
+        rm = sum(math.dist(p, centro) for p in poligono) / len(poligono)
+
+        def ida(p):
+            th = math.atan2(p[1] - ccy, p[0] - ccx) - th0
+            th = (th + math.pi) % (2 * math.pi) - math.pi
+            return (math.dist(p, centro), th * rm)
+
+        def vuelta(q):
+            th = q[1] / rm + th0
+            return (ccx + q[0] * math.cos(th), ccy + q[0] * math.sin(th))
+        poly = [[ida(p) for p in _densificar(a)] for a in anillos]
+    else:
+        ang = math.radians(angulo)
+        cx = sum(p[0] for p in poligono) / len(poligono)
+        cy = sum(p[1] for p in poligono) / len(poligono)
+        poly = [[rotar(p, -ang, (cx, cy)) for p in a] for a in anillos]
+        vuelta = lambda q: rotar(q, ang, (cx, cy))  # noqa: E731
+
+    def capa(dens, comp, inset_min):
+        bloques = []
+        for c in _filas(poly, dens, comp):
+            pts = []
+            for i, (yy, a, b) in enumerate(c):
+                ini, fin = (a, b) if i % 2 == 0 else (b, a)
+                if pts and math.dist(pts[-1], (ini, yy)) > max(1.5, dens * 3):
+                    if _camino_adentro(poly, pts[-1], (ini, yy)):
+                        pts += _dividir(pts[-1], (ini, yy), 2.5)[:-1]
+                    else:
+                        bloques.append(pts)
+                        pts = []
+                if abs(fin - ini) <= max_puntada:
+                    pts += [(ini, yy), (fin, yy)]          # plumete puro
+                else:                                     # plumete partido
+                    desfase = (0.0, 0.5, 0.25, 0.75)[i % 4] * largo_partido
+                    pts += _coser_fila(yy, ini, fin, largo_partido, desfase, inset_min)
+            if pts:
+                bloques.append(pts)
+        return bloques
+
+    bloques = []
+    if bajo_puntada:
+        bloques += capa(1.8, -0.6, 1.0)        # zigzag de bajo-puntada, metido 0.6 mm
+    bloques += capa(densidad, compensacion, 1.2)
+
+    limpios = []
+    for b in bloques:
+        b = [vuelta(q) for q in b]
+        nb = [b[0]]
+        for q in b[1:]:
+            if math.dist(q, nb[-1]) >= 0.3:
+                nb.append(q)
+        if len(nb) > 1:
+            limpios.append(nb)
     return Objeto(nombre, limpios)
 
 
@@ -328,7 +480,8 @@ class Diseno:
         ruta = lambda ext: os.path.join(carpeta, f"{base}.{ext}")
         pe.write_dst(pat, ruta("dst"), {"extended_header": True})
         pe.write_pes(pat, ruta("pes"))
-        pe.write_png(pat, ruta("png"), {"background": fondo, "linewidth": 3})
+        # linewidth 4 = hilo de 0.4 mm: la vista previa se ve como el grosor real del hilo
+        pe.write_png(pat, ruta("png"), {"background": fondo, "linewidth": 4})
         info = self.revisar(pat)
         minutos = info["puntadas"] / 650  # Happy a ~650 ppm (puntadas por minuto) aprox.
         with open(ruta("ficha.txt"), "w", encoding="utf-8") as f:

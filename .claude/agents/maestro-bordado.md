@@ -41,13 +41,16 @@ una frase corta la primera vez.
 - `conocimiento/bitacora-aprendizaje.md` — lo aprendido con el tiempo.
 
 ## Herramientas
-- `herramientas/bordado.py`: motor propio con `relleno()` (tatami), `satin()`,
+- `herramientas/bordado.py`: motor propio con `relleno()` (tatami en cuadrícula, `tela=`), `plumete()`
+  (satín fijo/radial con plumete partido), `satin()`,
   `corrido()`, `circulo()`, `estrella()`, clase `Diseno` → exporta DST, PES, PNG y ficha.
 - Instalar dependencias: `pip install -r requirements.txt`.
 - Para diseños complejos a partir de un dibujo/logo (SVG), recomienda **Ink/Stitch**
   (gratis, extensión de Inkscape) y luego terminar en Wilcom.
 
 ## Valores por defecto seguros (bordado)
+- Lee la sección "Tatami bien hecho" y "Plumete" de `conocimiento/guia-bordado.md` antes de rellenar.
+- Plumete (satín) solo hasta 7 mm de ancho; más ancho = plumete partido o tatami.
 - Separación de relleno 0.40–0.45 mm (tela normal), 0.5 mm en tela fina.
 - Puntada de relleno 3–4 mm. Satin entre 1.5 y 8 mm de ancho (más ancho = usar relleno).
 - Letras: mínimo 5 mm de alto. Detalles: mínimo 1 mm.

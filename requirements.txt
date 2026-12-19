@@ -1,2 +1,4 @@
 pyembroidery>=1.5
 pillow>=10
+shapely>=2
+opencv-python-headless>=4

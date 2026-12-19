@@ -1,6 +1,13 @@
 # Bitácora de aprendizaje
 (El agente anota aquí lo que aprende. Lo más nuevo arriba.)
 
+- **2026-12-19** — El usuario pidió dominar bien el tatami. Se corrigió el motor: los pinchazos
+  ahora siguen una cuadrícula fija con patrón 0-½-¼-¾ (antes cada fila arrancaba desde su borde y
+  quedaba desordenado), sin puntadas < 1 mm en el borde, bajo-puntada correcta en figuras cóncavas
+  y valores por tipo de tela. La vista previa ahora dibuja el hilo de 0.4 mm (grosor real).
+- **2026-12-19** — "Plumete" = puntada satín. Nueva función `plumete()` con ángulo fijo, radial para
+  aros y plumete partido automático > 7 mm. Para logos: dividir en piezas (aro, palos, travesaño) y
+  dar a cada una su dirección; coser de atrás hacia adelante.
 - **2026-12-19** — Para calcar un logo, pedir la imagen PLANA (2 colores, sin brillos ni rayones):
   sale uniforme al primer intento. Las fotos con efecto metálico salen con bordes irregulares.
 - **2026-12-19** — Al usuario no le gustó el logo calcado de una foto (bordes irregulares). Lección:
