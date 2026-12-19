@@ -47,13 +47,21 @@ def estrella(cx, cy, r_ext, r_int, puntas=5, giro=-math.pi / 2):
     return pts
 
 
+def _anillos(poligono):
+    """Acepta una figura simple [(x,y),...] o una lista de anillos [[...], [hueco], ...]."""
+    if poligono and isinstance(poligono[0][0], (int, float)):
+        return [poligono]
+    return poligono
+
+
 def _cruces_fila(poligono, y):
     xs = []
-    n = len(poligono)
-    for i in range(n):
-        (x1, y1), (x2, y2) = poligono[i], poligono[(i + 1) % n]
-        if (y1 <= y < y2) or (y2 <= y < y1):
-            xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
+    for anillo in _anillos(poligono):
+        n = len(anillo)
+        for i in range(n):
+            (x1, y1), (x2, y2) = anillo[i], anillo[(i + 1) % n]
+            if (y1 <= y < y2) or (y2 <= y < y1):
+                xs.append(x1 + (y - y1) * (x2 - x1) / (y2 - y1))
     xs.sort()
     return [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
 
@@ -61,11 +69,12 @@ def _cruces_fila(poligono, y):
 def _adentro(poligono, p):
     x, y = p
     dentro = False
-    n = len(poligono)
-    for i in range(n):
-        (x1, y1), (x2, y2) = poligono[i], poligono[(i + 1) % n]
-        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
-            dentro = not dentro
+    for anillo in _anillos(poligono):
+        n = len(anillo)
+        for i in range(n):
+            (x1, y1), (x2, y2) = anillo[i], anillo[(i + 1) % n]
+            if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+                dentro = not dentro
     return dentro
 
 
@@ -108,6 +117,11 @@ class Objeto:
 
 def corrido(nombre, camino, largo=2.5, cerrado=False):
     pts = list(camino) + ([camino[0]] if cerrado else [])
+    limpios = [pts[0]]
+    for q in pts[1:]:  # quita puntos repetidos (darían puntadas de < 0.3 mm que rompen hilo)
+        if math.dist(q, limpios[-1]) >= 0.3:
+            limpios.append(q)
+    pts = limpios
     salida = [pts[0]]
     for a, b in zip(pts, pts[1:]):
         salida += _dividir(a, b, largo)
@@ -123,13 +137,15 @@ def triple(nombre, camino, largo=2.0):
 
 
 def relleno(nombre, poligono, angulo=45, separacion=0.42, largo=3.5,
-            bajo_puntada=True, compensacion=0.2):
-    """Relleno tatami. separacion = distancia entre filas (0.4 mm = densidad normal)."""
+            bajo_puntada=True, compensacion=0.2, agujeros=()):
+    """Relleno tatami. separacion = distancia entre filas (0.4 mm = densidad normal).
+    agujeros = lista de figuras que quedan SIN bordar dentro (ej. el centro de un anillo)."""
+    anillos = [list(poligono)] + [list(a) for a in agujeros]
     ang = math.radians(angulo)
     cx = sum(p[0] for p in poligono) / len(poligono)
     cy = sum(p[1] for p in poligono) / len(poligono)
-    poly = [rotar(p, -ang, (cx, cy)) for p in poligono]
-    ys = [p[1] for p in poly]
+    poly = [[rotar(p, -ang, (cx, cy)) for p in a] for a in anillos]
+    ys = [p[1] for p in poly[0]]
     y, ymax = min(ys) + separacion / 2, max(ys)
 
     # Agrupa los tramos de cada fila en "cadenas" que se pueden coser seguidas
@@ -154,9 +170,13 @@ def relleno(nombre, poligono, angulo=45, separacion=0.42, largo=3.5,
         y += separacion
 
     bloques = []
-    if bajo_puntada:  # contorno interior para que la tela no se arrugue
+    if bajo_puntada and not agujeros:  # contorno interior para que la tela no se arrugue
         bajo = _encoger(poligono, 0.6)
         bloques.append(corrido(nombre, bajo, largo=2.5, cerrado=True).puntadas[0])
+    elif bajo_puntada:  # figura con huecos: bajo-puntada en rejilla, cruzada al relleno
+        rejilla = relleno(nombre, poligono, angulo=angulo + 90, separacion=2.0, largo=4.0,
+                          bajo_puntada=False, compensacion=-0.6, agujeros=agujeros)
+        bloques += rejilla.puntadas
 
     for c in cadenas:
         pts = []
@@ -185,7 +205,15 @@ def relleno(nombre, poligono, angulo=45, separacion=0.42, largo=3.5,
             pts.append(fin)
             _ = L
         bloques.append([rotar(p, ang, (cx, cy)) for p in pts])
-    return Objeto(nombre, bloques)
+    # limpia puntadas de < 0.3 mm (salen en las puntas muy finas de una figura)
+    limpios = []
+    for b in bloques:
+        nb = [b[0]] if b else []
+        for q in b[1:]:
+            if math.dist(q, nb[-1]) >= 0.3:
+                nb.append(q)
+        limpios.append(nb)
+    return Objeto(nombre, limpios)
 
 
 def satin(nombre, lado_a, lado_b, densidad=0.4):

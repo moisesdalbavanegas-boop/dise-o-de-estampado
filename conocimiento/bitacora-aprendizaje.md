@@ -1,6 +1,13 @@
 # Bitácora de aprendizaje
 (El agente anota aquí lo que aprende. Lo más nuevo arriba.)
 
+- **2026-12-19** — Logos desde imagen: separar el metal con el canal ROJO (el brillo verde casi no
+  tiene rojo), suavizar la máscara y descartar huecos < 15 mm² (son rayones, no huecos reales).
+  Cuando una letra pasa "por delante" de un círculo, coser una línea de separación de otro color.
+- **2026-12-19** — Motor: `relleno(..., agujeros=[...])` para figuras con huecos (bajo-puntada en
+  rejilla) y limpieza automática de puntadas < 0.3 mm.
+- **2026-12-19** — Logos de marcas registradas (Marvel, equipos, etc.) van en `privado/` (no se suben
+  al repo público). Uso personal OK; para vender hace falta licencia.
 - **2026-12-19** — Muñeco de nieve: el blanco sobre blanco no se ve. Regla: diseños con mucho
   blanco van en tela de color, y la vista previa se hace sobre el color de la tela (`exportar(fondo=...)`).
 - **2026-12-19** — Blanco sobre tela oscura: apretar el relleno a 0.38 mm para que no se transparente.
