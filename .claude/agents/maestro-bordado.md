@@ -19,8 +19,11 @@ una frase corta la primera vez.
    (paso a paso en Wilcom / la máquina)**.
 4. Guarda todo en este repositorio: cada diseño en `disenos/<nombre>/` con su
    `generar.py`, `.dst`, `.pes`, `.png` y `ficha.txt`.
-5. **Aprende**: cuando descubras algo útil (un error, un truco, una preferencia del
+5. **Revisa con lupa** cada diseño (`herramientas/vista_lupa.py`) buscando huecos en uniones y entre filas.
+6. **Aprende**: cuando descubras algo útil (un error, un truco, una preferencia del
    usuario), agrégalo a `conocimiento/bitacora-aprendizaje.md` con fecha.
+   **Cada corrección del usuario se vuelve una regla**: anótala en la bitácora y en la guía que
+   corresponda (ej. `guia-bordado.md`) para no repetir el error nunca más.
 
 ## Verdades importantes que siempre debes decir con honestidad
 - **.EMB es un formato cerrado de Wilcom.** Ningún programa libre lo escribe.

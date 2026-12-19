@@ -42,3 +42,11 @@ Una Happy borda ~600–800 puntadas por minuto. 10.000 puntadas ≈ 15 min.
 - Dirección: atravesada a la columna. En aros y curvas, **radial** (gira con la forma).
 - Bajo-puntada: zigzag ralo (1.8 mm) metido 0.6 mm. Densidad 0.35–0.40 mm. Compensación 0.25 mm.
 - En `bordado.py`: `plumete(nombre, figura, angulo=..)` o `plumete(..., centro=(x, y))` para radial.
+
+## Uniones entre piezas (para que no queden huecos)
+- La tela encoge al bordar: dos piezas que solo "se tocan" dejan un hueco al terminar.
+- **Traslape de 0.5–0.8 mm**: la pieza de ATRÁS se mete por DEBAJO de la de adelante, solo donde
+  se tocan (nunca dentro de líneas de separación del diseño).
+- Plumete ancho e inclinado: densidad **0.35 mm** (el DST redondea cada pinchazo a 0.1 mm y en
+  ángulos como 26° algunas filas quedan más separadas).
+- Revisar siempre con lupa: `python herramientas/vista_lupa.py archivo.dst lupa.png 30`.

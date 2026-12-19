@@ -1,6 +1,9 @@
 # Bitácora de aprendizaje
 (El agente anota aquí lo que aprende. Lo más nuevo arriba.)
 
+- **2026-12-19** — Corrección del usuario: "mejora los ángulos, quedan espacios". Causa: piezas con
+  distinta dirección de plumete solo se tocaban. Regla nueva: traslape 0.6 mm de la pieza de atrás
+  por debajo de la de adelante; densidad 0.35 en plumete ancho/inclinado; revisar con vista_lupa.
 - **2026-12-19** — El usuario pidió dominar bien el tatami. Se corrigió el motor: los pinchazos
   ahora siguen una cuadrícula fija con patrón 0-½-¼-¾ (antes cada fila arrancaba desde su borde y
   quedaba desordenado), sin puntadas < 1 mm en el borde, bajo-puntada correcta en figuras cóncavas
