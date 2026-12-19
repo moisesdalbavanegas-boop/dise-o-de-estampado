@@ -15,8 +15,14 @@ Claude que diseña, revisa y explica todo en palabras sencillas.
 ## Primer diseño: Árbol de Navidad 🎄
 ![Vista previa](disenos/navidad-arbol/arbol-navidad.png)
 
-6.2 × 8.5 cm · 5 colores · ~2.700 puntadas · ~5 min en máquina (+ cambios de color).
+6.2 × 8.5 cm · 5 colores · ~2.750 puntadas · ~5 min en máquina (+ cambios de color).
 Archivo para la máquina: `disenos/navidad-arbol/arbol-navidad.dst`.
+
+## Segundo diseño: Muñeco de nieve ⛄
+![Vista previa](disenos/navidad-muneco-nieve/muneco-nieve.png)
+
+6.9 × 8.7 cm · 6 colores · ~2.900 puntadas. **Bordar en tela de color** (el cuerpo es blanco).
+Archivo para la máquina: `disenos/navidad-muneco-nieve/muneco-nieve.dst`.
 
 ## ¿Y el .EMB?
 El .EMB es un formato cerrado de Wilcom: solo Wilcom lo crea. Abre el `.dst` en Wilcom y

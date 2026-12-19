@@ -1,0 +1,21 @@
+FICHA DE PRODUCCIÓN — muneco-nieve
+==================================================
+Tamaño: 68.8 mm de ancho x 87.1 mm de alto
+Puntadas totales: 2907
+Tiempo aprox. en máquina: 4 min (+ cambios de color)
+Cambios de color: 6
+
+ORDEN DE COLORES (aguja):
+  1. Blanco nieve (#F4F4F4) — hilo Madeira 1001: base, medio, cabeza
+  2. Marrón ramas (#6B3E1E) — hilo Madeira 1059: brazo izq, dedo izq, brazo der, dedo der
+  3. Rojo bufanda (#C8102E) — hilo Madeira 1147: bufanda, punta bufanda
+  4. Naranja zanahoria (#F26B1D) — hilo Madeira 1078: nariz
+  5. Negro (#111111) — hilo Madeira 1000: ala sombrero, copa sombrero, ojo 1, ojo 2, boca, botón 1, botón 2, botón 3
+  6. Azul hielo (#7CC4E8) — hilo Madeira 1096: copo 1, copo 2, copo 3, copo 4
+
+REVISIÓN AUTOMÁTICA:
+  Puntadas muy largas (>7 mm): 0
+  Puntadas muy cortas (<0.3 mm): 0
+
+CÓMO PASARLO A .EMB:
+  Wilcom > Archivo > Abrir > este .dst > Archivo > Guardar como > tipo EMB

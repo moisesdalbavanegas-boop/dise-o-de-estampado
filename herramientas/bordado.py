@@ -14,6 +14,7 @@ Tipos de puntada que sabe hacer:
   - relleno (tatami): llena áreas grandes, como el pino del árbol.
   - satin (columna/raso): borde brillante, para letras y contornos gruesos.
   - corrido (running): línea simple, para detalles finos y bajo-puntada.
+  - triple: línea que pasa 3 veces, más gruesa y visible.
 """
 from __future__ import annotations
 
@@ -57,6 +58,27 @@ def _cruces_fila(poligono, y):
     return [(xs[i], xs[i + 1]) for i in range(0, len(xs) - 1, 2)]
 
 
+def _adentro(poligono, p):
+    x, y = p
+    dentro = False
+    n = len(poligono)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poligono[i], poligono[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            dentro = not dentro
+    return dentro
+
+
+def _camino_adentro(poligono, a, b, muestras=8, margen=0.35):
+    """¿La recta a->b queda dentro de la figura? (se prueba un poco hacia adentro)"""
+    for i in range(1, muestras):
+        t = i / muestras
+        p = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+        if not _adentro(poligono, p):
+            return False
+    return True
+
+
 def _encoger(poligono, d):
     """Achica el polígono 'd' mm hacia el centro (aprox. para la bajo-puntada)."""
     cx = sum(p[0] for p in poligono) / len(poligono)
@@ -90,6 +112,14 @@ def corrido(nombre, camino, largo=2.5, cerrado=False):
     for a, b in zip(pts, pts[1:]):
         salida += _dividir(a, b, largo)
     return Objeto(nombre, [salida])
+
+
+def triple(nombre, camino, largo=2.0):
+    """Puntada triple: la línea va, vuelve y va otra vez. Se ve gruesa (brazos, copos, tallos)."""
+    camino = list(camino)
+    ida = corrido(nombre, camino, largo).puntadas[0]
+    vuelta = corrido(nombre, camino[::-1], largo).puntadas[0]
+    return Objeto(nombre, [ida + vuelta[1:] + ida[1:]])
 
 
 def relleno(nombre, poligono, angulo=45, separacion=0.42, largo=3.5,
@@ -137,8 +167,11 @@ def relleno(nombre, poligono, angulo=45, separacion=0.42, largo=3.5,
             # Si la fila siguiente empieza lejos (escalón de la figura), no cruzamos
             # por fuera: cerramos este bloque y la máquina corta y salta.
             if pts and math.dist(pts[-1], ida[0]) > max(1.5, separacion * 3):
-                bloques.append([rotar(p, ang, (cx, cy)) for p in pts])
-                pts = []
+                if _camino_adentro(poly, pts[-1], ida[0]):
+                    pts += _dividir(pts[-1], ida[0], largo)[:-1]  # bordea por dentro, sin cortar
+                else:
+                    bloques.append([rotar(p, ang, (cx, cy)) for p in pts])
+                    pts = []
             # desfase para que las puntadas no queden alineadas (efecto "ladrillo")
             fase = (i % 3) * largo / 3
             ini, fin = ida
@@ -169,6 +202,15 @@ def satin(nombre, lado_a, lado_b, densidad=0.4):
     for i, (a, b) in enumerate(pasos):
         pts += [a, b] if i % 2 == 0 else [b, a]
     return Objeto(nombre, [pts])
+
+
+def _amarre(p, hacia, d=0.5):
+    """Dos puntaditas de ida y vuelta desde p en dirección a 'hacia'."""
+    L = math.dist(p, hacia)
+    if L < 1e-6:
+        return [p]
+    q = (p[0] + (hacia[0] - p[0]) * d / L, p[1] + (hacia[1] - p[1]) * d / L)
+    return [q, p, q, p]
 
 
 # ---------------------------------------------------------------- diseño
@@ -208,14 +250,15 @@ class Diseno:
                     if ultimo is not None and math.dist(ultimo, (x0, y0)) > 3:
                         pat.add_command(pe.TRIM)
                     pat.add_stitch_absolute(pe.JUMP, x0 * MM, y0 * MM)
-                    # puntadas de amarre (para que el hilo no se suelte)
-                    for dx in (0.4, -0.4, 0):
-                        pat.add_stitch_absolute(pe.STITCH, (x0 + dx) * MM, y0 * MM)
+                    # puntadas de amarre (para que el hilo no se suelte), hacia DENTRO
+                    # de la figura: van en la misma dirección de la costura.
+                    for x, y in _amarre(bloque[0], bloque[1] if len(bloque) > 1 else bloque[0]):
+                        pat.add_stitch_absolute(pe.STITCH, x * MM, y * MM)
                     for x, y in bloque[1:]:
                         pat.add_stitch_absolute(pe.STITCH, x * MM, y * MM)
                     xf, yf = bloque[-1]
-                    for dx in (0.4, -0.4, 0):
-                        pat.add_stitch_absolute(pe.STITCH, (xf + dx) * MM, yf * MM)
+                    for x, y in _amarre(bloque[-1], bloque[-2] if len(bloque) > 1 else bloque[-1]):
+                        pat.add_stitch_absolute(pe.STITCH, x * MM, y * MM)
                     ultimo = (xf, yf)
             pat.add_command(pe.TRIM)
             ultimo = None
@@ -248,7 +291,8 @@ class Diseno:
             "puntadas_muy_cortas(<0.3mm)": cortas,
         }
 
-    def exportar(self, carpeta, base=None):
+    def exportar(self, carpeta, base=None, fondo="#FFFFFF"):
+        """fondo = color de la tela para la vista previa (ej. "#1F3A68" azul marino)."""
         import os
         base = base or self.nombre
         os.makedirs(carpeta, exist_ok=True)
@@ -256,7 +300,7 @@ class Diseno:
         ruta = lambda ext: os.path.join(carpeta, f"{base}.{ext}")
         pe.write_dst(pat, ruta("dst"), {"extended_header": True})
         pe.write_pes(pat, ruta("pes"))
-        pe.write_png(pat, ruta("png"), {"background": "#FFFFFF", "linewidth": 3})
+        pe.write_png(pat, ruta("png"), {"background": fondo, "linewidth": 3})
         info = self.revisar(pat)
         minutos = info["puntadas"] / 650  # Happy a ~650 ppm (puntadas por minuto) aprox.
         with open(ruta("ficha.txt"), "w", encoding="utf-8") as f:
