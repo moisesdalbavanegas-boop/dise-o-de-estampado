@@ -1,0 +1,17 @@
+FICHA DE PRODUCCIÓN — emblema-m
+==================================================
+Tamaño: 89.0 mm de ancho x 89.0 mm de alto
+Puntadas totales: 6984
+Tiempo aprox. en máquina: 11 min (+ cambios de color)
+Cambios de color: 2
+
+ORDEN DE COLORES (aguja):
+  1. Gris plata (#A7B4B8) — hilo Madeira 1012 (o metálico plata): anillo, M
+  2. Verde (#2FB36A) — hilo Madeira 1049: borde exterior, borde interior, contorno M, chispa
+
+REVISIÓN AUTOMÁTICA:
+  Puntadas muy largas (>7 mm): 0
+  Puntadas muy cortas (<0.3 mm): 0
+
+CÓMO PASARLO A .EMB:
+  Wilcom > Archivo > Abrir > este .dst > Archivo > Guardar como > tipo EMB

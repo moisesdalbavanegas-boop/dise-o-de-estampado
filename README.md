@@ -24,6 +24,12 @@ Archivo para la máquina: `disenos/navidad-arbol/arbol-navidad.dst`.
 6.9 × 8.7 cm · 6 colores · ~2.900 puntadas. **Bordar en tela de color** (el cuerpo es blanco).
 Archivo para la máquina: `disenos/navidad-muneco-nieve/muneco-nieve.dst`.
 
+## Emblema M (diseño original) 🟢
+![Vista previa](disenos/emblema-m/emblema-m.png)
+
+8.9 × 8.9 cm · 2 colores (gris plata + verde) · ~7.000 puntadas · tela oscura.
+Archivo para la máquina: `disenos/emblema-m/emblema-m.dst`.
+
 ## ¿Y el .EMB?
 El .EMB es un formato cerrado de Wilcom: solo Wilcom lo crea. Abre el `.dst` en Wilcom y
 haz **Archivo > Guardar como > EMB**. Paso a paso: `conocimiento/flujo-wilcom-happy.md`.

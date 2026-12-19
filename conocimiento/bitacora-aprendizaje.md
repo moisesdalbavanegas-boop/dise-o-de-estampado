@@ -1,6 +1,9 @@
 # Bitácora de aprendizaje
 (El agente anota aquí lo que aprende. Lo más nuevo arriba.)
 
+- **2026-12-19** — Al usuario no le gustó el logo calcado de una foto (bordes irregulares). Lección:
+  para logos que se vean "uniformes" hay que dibujar con geometría exacta (círculos de 120 lados,
+  rectas, grosores iguales), no calcar fotos con brillo/rayones. Emblema M hecho así: le gustó el plan.
 - **2026-12-19** — Logos desde imagen: separar el metal con el canal ROJO (el brillo verde casi no
   tiene rojo), suavizar la máscara y descartar huecos < 15 mm² (son rayones, no huecos reales).
   Cuando una letra pasa "por delante" de un círculo, coser una línea de separación de otro color.
