@@ -1,0 +1,12 @@
+# Glosario fácil
+- **DST**: formato de bordado Tajima. Lo leen casi todas las máquinas industriales, incluida Happy.
+- **EMB**: formato propio de Wilcom. Guarda el diseño "editable" (objetos, no solo puntadas).
+- **TAP**: formato propio de las máquinas Happy.
+- **PES**: formato de máquinas Brother (casa).
+- **Digitalizar**: convertir un dibujo en puntadas.
+- **Densidad**: qué tan juntas van las filas de hilo.
+- **Bastidor (aro)**: marco que estira la tela en la máquina.
+- **Estabilizador / pellón**: tela de soporte debajo para que no se arrugue.
+- **Trim / corte**: la máquina corta el hilo para saltar a otra parte.
+- **DPI**: puntos por pulgada; mide la calidad de una imagen para imprimir.
+- **Espejo**: voltear la imagen como en un espejo (necesario en sublimación y vinil).

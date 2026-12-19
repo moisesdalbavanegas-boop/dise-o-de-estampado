@@ -1,0 +1,20 @@
+FICHA DE PRODUCCIÓN — arbol-navidad
+==================================================
+Tamaño: 62.3 mm de ancho x 85.2 mm de alto
+Puntadas totales: 2718
+Tiempo aprox. en máquina: 4 min (+ cambios de color)
+Cambios de color: 5
+
+ORDEN DE COLORES (aguja):
+  1. Marrón tronco (#6B3E1E) — hilo Madeira 1059: tronco
+  2. Verde pino (#1B7F3B) — hilo Madeira 1051: pino
+  3. Dorado guirnalda (#D9A400) — hilo Madeira 1025: guirnalda 1, guirnalda 2
+  4. Rojo bolas (#C8102E) — hilo Madeira 1147: bola 1, bola 2, bola 3, bola 4, bola 5, bola 6
+  5. Amarillo estrella (#FFD200) — hilo Madeira 1023: estrella
+
+REVISIÓN AUTOMÁTICA:
+  Puntadas muy largas (>7 mm): 0
+  Puntadas muy cortas (<0.3 mm): 0
+
+CÓMO PASARLO A .EMB:
+  Wilcom > Archivo > Abrir > este .dst > Archivo > Guardar como > tipo EMB

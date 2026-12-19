@@ -1,0 +1,2 @@
+pyembroidery>=1.5
+pillow>=10
